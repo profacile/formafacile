@@ -3,7 +3,7 @@ package be.profacile.formafacile.domain.service.impl;
 import be.profacile.formafacile.domain.model.DemandeInscription;
 import be.profacile.formafacile.domain.model.StatutDemande;
 import java.util.List;
-import be.profacile.formafacile.domain.service.command.CreationDemande;
+import be.profacile.formafacile.domain.dto.request.CreationDemandeRequest;
 import be.profacile.formafacile.domain.service.DemandeInscriptionService;
 import be.profacile.formafacile.domain.repository.DemandeInscriptionRepository;
 import be.profacile.formafacile.domain.repository.FormationRepository;
@@ -30,10 +30,10 @@ public class DemandeInscriptionServiceImpl implements DemandeInscriptionService 
     // UML : UC formulaire visiteur / état initial NOUVELLE.
     @Override
     @Transactional
-    public DemandeInscription creer(Long formationId, CreationDemande commande) {
+    public DemandeInscription creer(Long formationId, CreationDemandeRequest request) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Charger une formation PUBLIEE ; refuser les brouillons et dépublications.
-        // TODO 3. Valider commande : noms/email, limites du modèle, nbParticipants >= 1, format renseigné et consentementRgpd égal à TRUE.
+        // TODO 3. Valider request : noms/email, limites du modèle, nbParticipants >= 1, format renseigné et consentementRgpd égal à TRUE.
         // TODO 4. Au-delà de 5 participants, exiger entreprise et qualifier le parcours entreprise ; aucun paiement ou confirmation automatique.
         // TODO 5. Fixer dateDemande serveur et NOUVELLE ; associer formation et sauvegarder.
         // TODO 6. Retourner un accusé en DTO sans notes internes ni coordonnées des autres demandes.
