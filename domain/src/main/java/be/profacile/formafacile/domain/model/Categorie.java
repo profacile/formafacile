@@ -1,5 +1,25 @@
 package be.profacile.formafacile.domain.model;
-/** Exercice : compléter selon docs/sprint-2.md et les diagrammes. */
+
+import jakarta.persistence.*;
+
+/** Mapping du contrat UML : voir docs/sprint-2.md. */
+@Entity
+@Table(name = "categorie")
 public class Categorie {
-    // TODO : annotations JPA, champs, relations et accesseurs.
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "libelle", nullable = false, length = 80, unique = true)
+    private String libelle;
+
+    public Categorie() {
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getLibelle() { return libelle; }
+    public void setLibelle(String libelle) { this.libelle = libelle; }
 }
