@@ -2,7 +2,7 @@ package be.profacile.formafacile.domain.service.impl;
 
 import be.profacile.formafacile.domain.model.Formation;
 import java.util.List;
-import be.profacile.formafacile.domain.service.command.EditionFormation;
+import be.profacile.formafacile.domain.dto.request.EditionFormationRequest;
 import be.profacile.formafacile.domain.service.FormationService;
 import be.profacile.formafacile.domain.repository.FormationRepository;
 import be.profacile.formafacile.domain.repository.CategorieRepository;
@@ -51,9 +51,9 @@ public class FormationServiceImpl implements FormationService {
     // UML : UC rédiger une formation / état initial BROUILLON.
     @Override
     @Transactional
-    public Formation creer(EditionFormation commande, String emailAuthentifie) {
+    public Formation creer(EditionFormationRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier le compte administrateur et commande non nulle.
+        // TODO 2. Vérifier le compte administrateur et request non nulle.
         // TODO 3. Valider tous les champs requis, leurs longueurs JPA, durée positive et prix non négatif ; prerequis est facultatif.
         // TODO 4. Charger catégorie et formateur ; vérifier slug unique, contrainte SQL conservée.
         // TODO 5. Construire la formation BROUILLON côté serveur avec les relations chargées ; sauvegarder sans publier.
@@ -63,11 +63,11 @@ public class FormationServiceImpl implements FormationService {
     // UML : Activité modifier une formation / PATCH contrôlé.
     @Override
     @Transactional
-    public Formation modifier(Long id, EditionFormation commande, String emailAuthentifie) {
+    public Formation modifier(Long id, EditionFormationRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Vérifier administrateur puis charger formation ou signaler introuvable.
         // TODO 3. Traiter null comme champ inchangé ; valider chaque champ fourni et vérifier l’unicité du slug hors id courant.
-        // TODO 4. Charger les nouvelles références avant toute mutation ; ne pas accepter statut, id ou modules implicites dans cette commande.
+        // TODO 4. Charger les nouvelles références avant toute mutation ; ne pas accepter statut, id ou modules implicites dans cette request.
         // TODO 5. Si la formation reste publiée, préserver les invariants de publication ; enregistrer sans dépublier silencieusement.
         throw new UnsupportedOperationException("FormationService.modifier à implémenter");
     }

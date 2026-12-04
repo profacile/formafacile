@@ -2,7 +2,7 @@ package be.profacile.formafacile.domain.service.impl;
 
 import be.profacile.formafacile.domain.model.MessageContact;
 import java.util.List;
-import be.profacile.formafacile.domain.service.command.CreationContact;
+import be.profacile.formafacile.domain.dto.request.CreationContactRequest;
 import be.profacile.formafacile.domain.service.MessageContactService;
 import be.profacile.formafacile.domain.repository.MessageContactRepository;
 import be.profacile.formafacile.domain.repository.AdministrateurRepository;
@@ -23,9 +23,9 @@ public class MessageContactServiceImpl implements MessageContactService {
     // UML : UC envoyer un contact / état non traité.
     @Override
     @Transactional
-    public MessageContact creer(CreationContact commande) {
+    public MessageContact creer(CreationContactRequest request) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Valider commande, nom (80), email valide (150), sujet (150) et message non blancs.
+        // TODO 2. Valider request, nom (80), email valide (150), sujet (150) et message non blancs.
         // TODO 3. Créer avec dateEnvoi serveur, traite=false et administrateur absent ; ne pas accepter ces champs du visiteur.
         // TODO 4. Sauvegarder ; aucun envoi réel d’email nécessaire pour ce ticket.
         throw new UnsupportedOperationException("MessageContactService.creer à implémenter");
