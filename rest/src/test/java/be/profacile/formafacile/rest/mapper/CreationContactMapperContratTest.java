@@ -9,6 +9,9 @@ class CreationContactMapperContratTest {
     void leMappingConserveLaSaisieSansCreerIdentiteNiDroits() {
         var request = new CreationContactRequest("Exemple", "visiteur@example.invalid", "Exemple", "Exemple");
         var entity = new CreationContactMapper().toEntity(request);
+        assertEquals(request.email(), entity.getEmail());
+        assertEquals(request.sujet(), entity.getSujet());
+        assertEquals(request.message(), entity.getMessage());
         assertNull(entity.getId(), "L’identifiant appartient à la persistance, pas au JSON");
         assertEquals(request.nom(), entity.getNom());
         assertNull(entity.getDateEnvoi(), "dateEnvoi est fixé ou chargé par le service");
