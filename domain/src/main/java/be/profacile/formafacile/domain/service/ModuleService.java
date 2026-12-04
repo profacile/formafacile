@@ -1,8 +1,8 @@
 package be.profacile.formafacile.domain.service;
 
+import be.profacile.formafacile.domain.model.Formation;
 import be.profacile.formafacile.domain.model.Module;
 import java.util.List;
-import be.profacile.formafacile.domain.dto.request.EditionModuleRequest;
 
 /** Contrat métier. Voir docs/services-sprint-3.md et les scénarios UML. */
 public interface ModuleService {
@@ -11,5 +11,5 @@ public interface ModuleService {
     List<Module> rechercherPourFormation(Long formationId, String emailAuthentifie);
 
     /** Activité construire le programme / composition Formation–Module. */
-    Module ajouter(Long formationId, EditionModuleRequest request, String emailAuthentifie);
+    Module ajouter(Long formationId, Module donnees, String emailAuthentifie);
 }

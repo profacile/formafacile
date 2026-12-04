@@ -2,7 +2,6 @@ package be.profacile.formafacile.domain.service.impl;
 
 import be.profacile.formafacile.domain.model.MessageContact;
 import java.util.List;
-import be.profacile.formafacile.domain.dto.request.CreationContactRequest;
 import be.profacile.formafacile.domain.service.MessageContactService;
 import be.profacile.formafacile.domain.repository.MessageContactRepository;
 import be.profacile.formafacile.domain.repository.AdministrateurRepository;
@@ -20,17 +19,20 @@ public class MessageContactServiceImpl implements MessageContactService {
         this.administrateurs = administrateurs;
     }
 
+    // Contrat de référence : MessageContactServiceExerciceTest (-Pexercices-services).
     // UML : UC envoyer un contact / état non traité.
     @Override
     @Transactional
-    public MessageContact creer(CreationContactRequest request) {
+    public MessageContact creer(MessageContact donnees) {
+        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Valider request, nom (80), email valide (150), sujet (150) et message non blancs.
+        // TODO 2. Valider donnees, nom (80), email valide (150), sujet (150) et message non blancs.
         // TODO 3. Créer avec dateEnvoi serveur, traite=false et administrateur absent ; ne pas accepter ces champs du visiteur.
         // TODO 4. Sauvegarder ; aucun envoi réel d’email nécessaire pour ce ticket.
         throw new UnsupportedOperationException("MessageContactService.creer à implémenter");
     }
 
+    // Contrat de référence : MessageContactServiceExerciceTest (-Pexercices-services).
     // UML : UC boîte de réception administrative.
     @Override
     public List<MessageContact> rechercherNonTraites(String emailAuthentifie) {
@@ -40,6 +42,7 @@ public class MessageContactServiceImpl implements MessageContactService {
         throw new UnsupportedOperationException("MessageContactService.rechercherNonTraites à implémenter");
     }
 
+    // Contrat de référence : MessageContactServiceExerciceTest (-Pexercices-services).
     // UML : UC marquer traité / attribution au compte connecté.
     @Override
     @Transactional
