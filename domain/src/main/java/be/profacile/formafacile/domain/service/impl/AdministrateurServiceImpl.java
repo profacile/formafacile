@@ -15,6 +15,7 @@ public class AdministrateurServiceImpl implements AdministrateurService {
         this.administrateurs = administrateurs;
     }
 
+    // Contrat de référence : AdministrateurServiceExerciceTest (-Pexercices-services).
     // UML : Acteur administrateur / contrôle d’accès commun.
     @Override
     public Administrateur consulterCompteConnecte(String emailAuthentifie) {

@@ -19,6 +19,7 @@ public class CategorieServiceImpl implements CategorieService {
         this.administrateurs = administrateurs;
     }
 
+    // Contrat de référence : CategorieServiceExerciceTest (-Pexercices-services).
     // UML : UC catalogue / référentiel des catégories.
     @Override
     public List<Categorie> rechercher() {
@@ -28,6 +29,7 @@ public class CategorieServiceImpl implements CategorieService {
         throw new UnsupportedOperationException("CategorieService.rechercher à implémenter");
     }
 
+    // Contrat de référence : CategorieServiceExerciceTest (-Pexercices-services).
     // UML : UC administrer le catalogue / alternative doublon.
     @Override
     @Transactional

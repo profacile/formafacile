@@ -22,6 +22,7 @@ public class NoteInterneServiceImpl implements NoteInterneService {
         this.administrateurs = administrateurs;
     }
 
+    // Contrat de référence : NoteInterneServiceExerciceTest (-Pexercices-services).
     // UML : UC suivi demande / note interne privée.
     @Override
     @Transactional
@@ -33,6 +34,7 @@ public class NoteInterneServiceImpl implements NoteInterneService {
         throw new UnsupportedOperationException("NoteInterneService.ajouter à implémenter");
     }
 
+    // Contrat de référence : NoteInterneServiceExerciceTest (-Pexercices-services).
     // UML : Séquence de lecture des notes / alternative accès interdit.
     @Override
     public List<NoteInterne> rechercher(Long demandeId, String emailAuthentifie) {
