@@ -1,4 +1,10 @@
 package be.profacile.formafacile.domain.repository;
-/** Exercice : compléter JpaRepository et la recherche demandée. */
-public interface DemandeInscriptionRepository {
+
+import be.profacile.formafacile.domain.model.DemandeInscription;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+import be.profacile.formafacile.domain.model.StatutDemande;
+
+public interface DemandeInscriptionRepository extends JpaRepository<DemandeInscription, Long> {
+    List<DemandeInscription> findByStatut(StatutDemande value);
 }
