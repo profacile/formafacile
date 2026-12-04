@@ -28,3 +28,7 @@ Les workflows GitHub séparent le socle technique (vert) des exercices (rouges a
 CODEOWNERS identifie les tests/configurations à faire réviser ; la protection bloquante des branches
 reste à configurer selon les capacités du compte GitHub. Le partage aux étudiants sera réalisé séparément.
 Utiliser uniquement des données fictives, aucun secret.
+
+## Services du sprint 3
+
+Voir le [guide des interfaces et TODO liés à l’UML](docs/services-sprint-3.md). Les méthodes métier restent à compléter dans `domain.service.impl` ; les contrats sont dans `domain.service`.
