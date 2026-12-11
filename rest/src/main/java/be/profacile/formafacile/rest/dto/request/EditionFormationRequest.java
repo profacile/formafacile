@@ -2,9 +2,11 @@ package be.profacile.formafacile.rest.dto.request;
 
 import be.profacile.formafacile.domain.model.Format;
 import be.profacile.formafacile.domain.model.Niveau;
-
-import jakarta.validation.constraints.*;
-
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /** DTO HTTP d’entrée ; le mapper REST ne copie que les champs autorisés. */
@@ -21,4 +23,5 @@ public record EditionFormationRequest(
         @Pattern(regexp = "(?s).*\\S.*") String objectifs,
         @Size(max = 255) @Pattern(regexp = "(?s).*\\S.*") String publicCible,
         @Positive Long categorieId,
-        @Positive Long formateurId) {}
+        @Positive Long formateurId
+) {}

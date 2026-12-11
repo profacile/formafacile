@@ -1,8 +1,7 @@
 package be.profacile.formafacile.rest.dto.response;
 
-import be.profacile.formafacile.domain.model.*;
 
-import java.time.*;
+import java.time.LocalDateTime;
 
 /** Contrat de sortie explicite : aucune entité JPA ni donnée d’authentification. */
 public record MessageContactResponse(
@@ -12,4 +11,5 @@ public record MessageContactResponse(
         String sujet,
         String message,
         LocalDateTime dateEnvoi,
-        boolean traite) {}
+        boolean traite
+) {}

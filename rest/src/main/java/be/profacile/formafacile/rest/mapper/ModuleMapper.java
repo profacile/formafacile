@@ -1,10 +1,9 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.domain.model.*;
+
 import be.profacile.formafacile.domain.model.Module;
 import be.profacile.formafacile.rest.dto.request.EditionModuleRequest;
 import be.profacile.formafacile.rest.dto.response.ModuleResponse;
-
 import org.springframework.stereotype.Component;
 
 /** Mapping REST pur : DTO ↔ entité, sans accès à la base. */

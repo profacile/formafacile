@@ -1,10 +1,10 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.domain.model.*;
+
 import be.profacile.formafacile.domain.model.MessageContact;
 import be.profacile.formafacile.rest.dto.request.CreationContactRequest;
+import be.profacile.formafacile.rest.dto.response.MessageContactAccuseResponse;
 import be.profacile.formafacile.rest.dto.response.MessageContactResponse;
-
 import org.springframework.stereotype.Component;
 
 /** Mapping REST pur : DTO ↔ entité, sans accès à la base. */
@@ -34,9 +34,7 @@ public class MessageContactMapper {
     }
 
     /** Réponse des formulaires publics ; les données de suivi restent administratives. */
-    public be.profacile.formafacile.rest.dto.response.MessageContactAccuseResponse toAccuse(
-            MessageContact entity) {
-        return new be.profacile.formafacile.rest.dto.response.MessageContactAccuseResponse(
-                entity.getId(), entity.getDateEnvoi());
+    public MessageContactAccuseResponse toAccuse(MessageContact entity) {
+        return new MessageContactAccuseResponse(entity.getId(), entity.getDateEnvoi());
     }
 }

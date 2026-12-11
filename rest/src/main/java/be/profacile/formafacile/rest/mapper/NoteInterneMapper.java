@@ -1,8 +1,7 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.domain.model.*;
+import be.profacile.formafacile.domain.model.NoteInterne;
 import be.profacile.formafacile.rest.dto.response.NoteInterneResponse;
-
 import org.springframework.stereotype.Component;
 
 @Component

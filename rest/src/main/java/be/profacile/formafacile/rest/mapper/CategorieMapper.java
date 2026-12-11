@@ -1,8 +1,7 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.domain.model.*;
+import be.profacile.formafacile.domain.model.Categorie;
 import be.profacile.formafacile.rest.dto.response.CategorieResponse;
-
 import org.springframework.stereotype.Component;
 
 @Component

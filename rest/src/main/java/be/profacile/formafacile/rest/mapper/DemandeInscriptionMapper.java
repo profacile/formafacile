@@ -1,10 +1,10 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.domain.model.*;
+
 import be.profacile.formafacile.domain.model.DemandeInscription;
 import be.profacile.formafacile.rest.dto.request.CreationDemandeRequest;
+import be.profacile.formafacile.rest.dto.response.DemandeInscriptionAccuseResponse;
 import be.profacile.formafacile.rest.dto.response.DemandeInscriptionResponse;
-
 import org.springframework.stereotype.Component;
 
 /** Mapping REST pur : DTO ↔ entité, sans accès à la base. */
@@ -48,9 +48,7 @@ public class DemandeInscriptionMapper {
     }
 
     /** Réponse des formulaires publics ; les données de suivi restent administratives. */
-    public be.profacile.formafacile.rest.dto.response.DemandeInscriptionAccuseResponse toAccuse(
-            DemandeInscription entity) {
-        return new be.profacile.formafacile.rest.dto.response.DemandeInscriptionAccuseResponse(
-                entity.getId(), entity.getDateDemande());
+    public DemandeInscriptionAccuseResponse toAccuse(DemandeInscription entity) {
+        return new DemandeInscriptionAccuseResponse(entity.getId(), entity.getDateDemande());
     }
 }

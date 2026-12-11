@@ -1,9 +1,9 @@
 package be.profacile.formafacile.rest.dto.response;
 
-import be.profacile.formafacile.domain.model.*;
-
+import be.profacile.formafacile.domain.model.Format;
+import be.profacile.formafacile.domain.model.Niveau;
+import be.profacile.formafacile.domain.model.StatutPublication;
 import java.math.BigDecimal;
-import java.time.*;
 
 /** Contrat de sortie explicite : aucune entité JPA ni donnée d’authentification. */
 public record FormationResponse(
@@ -21,4 +21,5 @@ public record FormationResponse(
         String publicCible,
         StatutPublication statut,
         Long categorieId,
-        Long formateurId) {}
+        Long formateurId
+) {}

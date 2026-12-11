@@ -1,8 +1,11 @@
 package be.profacile.formafacile.rest.dto.request;
 
 import be.profacile.formafacile.domain.model.Format;
-
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 /** DTO HTTP d’entrée ; le mapper REST ne copie que les champs autorisés. */
 public record CreationDemandeRequest(
@@ -15,4 +18,5 @@ public record CreationDemandeRequest(
         @NotNull Format formatSouhaite,
         String periodeSouhaitee,
         String message,
-        @NotNull Boolean consentementRgpd) {}
+        @NotNull Boolean consentementRgpd
+) {}

@@ -1,6 +1,11 @@
 package be.profacile.formafacile.domain.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /** Mapping du contrat UML : voir docs/sprint-2.md. */
 @Entity
