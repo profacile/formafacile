@@ -1,14 +1,17 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.rest.dto.request.*;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-class EditionModuleMapperContratTest {
+
+import be.profacile.formafacile.rest.dto.request.*;
+
+import org.junit.jupiter.api.Test;
+
+class ModuleMapperContratTest {
 
     @Test
     void leMappingConserveLaSaisieSansCreerIdentiteNiDroits() {
         var request = new EditionModuleRequest(2, "Exemple", "Exemple", 2);
-        var entity = new EditionModuleMapper().toEntity(request);
+        var entity = new ModuleMapper().toEntity(request);
         assertEquals(request.titre(), entity.getTitre());
         assertEquals(request.description(), entity.getDescription());
         assertEquals(request.dureeHeures(), entity.getDureeHeures());

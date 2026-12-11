@@ -1,0 +1,40 @@
+package be.profacile.formafacile.config;
+
+import org.springframework.context.annotation.*;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * JWT signé par un émetteur externe ; le subject est l’email du compte vérifié par les services.
+ */
+@Configuration
+public class ApiSecurityConfiguration {
+    @Bean
+    SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+        return http.csrf(csrf -> csrf.disable())
+                .sessionManagement(
+                        session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(
+                        auth ->
+                                auth.requestMatchers(
+                                                org.springframework.http.HttpMethod.GET,
+                                                "/api/formations",
+                                                "/api/formations/*",
+                                                "/api/formations/*/modules",
+                                                "/api/categories",
+                                                "/api/formateurs")
+                                        .permitAll()
+                                        .requestMatchers(
+                                                org.springframework.http.HttpMethod.POST,
+                                                "/api/formations/*/demandes",
+                                                "/api/contacts")
+                                        .permitAll()
+                                        .requestMatchers("/api/**")
+                                        .authenticated()
+                                        .anyRequest()
+                                        .denyAll())
+                .oauth2ResourceServer(resource -> resource.jwt(jwt -> {}))
+                .build();
+    }
+}

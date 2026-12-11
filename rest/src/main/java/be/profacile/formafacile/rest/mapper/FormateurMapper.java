@@ -1,12 +1,15 @@
 package be.profacile.formafacile.rest.mapper;
 
+import be.profacile.formafacile.domain.model.*;
 import be.profacile.formafacile.domain.model.Formateur;
 import be.profacile.formafacile.rest.dto.request.CreationFormateurRequest;
+import be.profacile.formafacile.rest.dto.response.FormateurResponse;
+
 import org.springframework.stereotype.Component;
 
-/** Mapping pur : aucune règle métier, aucun accès repository. */
+/** Mapping REST pur : DTO ↔ entité, sans accès à la base. */
 @Component
-public class CreationFormateurMapper {
+public class FormateurMapper {
 
     public Formateur toEntity(CreationFormateurRequest request) {
         if (request == null) throw new IllegalArgumentException("DTO requis");
@@ -16,5 +19,11 @@ public class CreationFormateurMapper {
         entity.setEmail(request.email());
         entity.setBio(request.bio());
         return entity;
+    }
+
+    public FormateurResponse toResponse(Formateur entity) {
+        if (entity == null) throw new IllegalArgumentException("Entité requise");
+        return new FormateurResponse(
+                entity.getId(), entity.getNom(), entity.getPrenom(), entity.getBio());
     }
 }

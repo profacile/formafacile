@@ -1,15 +1,23 @@
 package be.profacile.formafacile.domain.service.impl;
 
+import static be.profacile.formafacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.formafacile.domain.exception.*;
+import be.profacile.formafacile.domain.model.*;
 import be.profacile.formafacile.domain.model.Formation;
 import be.profacile.formafacile.domain.model.Module;
-import java.util.List;
-import be.profacile.formafacile.domain.service.ModuleService;
-import be.profacile.formafacile.domain.repository.ModuleRepository;
-import be.profacile.formafacile.domain.repository.FormationRepository;
 import be.profacile.formafacile.domain.repository.AdministrateurRepository;
+import be.profacile.formafacile.domain.repository.FormationRepository;
+import be.profacile.formafacile.domain.repository.ModuleRepository;
+import be.profacile.formafacile.domain.service.ModuleService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+import java.util.List;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class ModuleServiceImpl implements ModuleService {
@@ -17,34 +25,52 @@ public class ModuleServiceImpl implements ModuleService {
     private final FormationRepository formations;
     private final AdministrateurRepository administrateurs;
 
-    public ModuleServiceImpl(ModuleRepository modules, FormationRepository formations, AdministrateurRepository administrateurs) {
+    public ModuleServiceImpl(
+            ModuleRepository modules,
+            FormationRepository formations,
+            AdministrateurRepository administrateurs) {
         this.modules = modules;
         this.formations = formations;
         this.administrateurs = administrateurs;
     }
 
-    // Contrat de référence : ModuleServiceExerciceTest (-Pexercices-services).
     // UML : UC composition d’une formation / visibilité héritée du parent.
     @Override
     public List<Module> rechercherPourFormation(Long formationId, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Charger la formation ; si non publiée, exiger un compte administrateur.
-        // TODO 3. Appeler modules.findByFormationIdOrderByOrdreAsc(formationId) ; ne pas autoriser la lecture d’un brouillon par un id enfant.
-        // TODO 4. Retourner les modules au mapper sans remonter le graphe formation/demandes.
-        throw new UnsupportedOperationException("ModuleService.rechercherPourFormation à implémenter");
+        Formation formation = reference(formations.findById(idValide(formationId)));
+        if (formation.getStatut() != StatutPublication.PUBLIEE) {
+            administrateurs
+                    .findByEmail(identite(emailAuthentifie))
+                    .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        }
+        return modules.findByFormationIdOrderByOrdreAsc(formationId);
     }
 
-    // Contrat de référence : ModuleServiceExerciceTest (-Pexercices-services).
     // UML : Activité construire le programme / composition Formation–Module.
     @Override
     @Transactional
     public Module ajouter(Long formationId, Module donnees, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier administrateur et charger formation ; contrôler donnees non nulle.
-        // TODO 3. Valider ordre positif, titre non blanc (150), description requise et durée strictement positive.
-        // TODO 4. Vérifier qu’aucun module de cette formation n’a le même ordre ; prévoir la protection concurrente avant une contrainte ajoutée.
-        // TODO 5. Relier les deux côtés de l’association et sauvegarder ; ne pas créer de module sans formation.
-        throw new UnsupportedOperationException("ModuleService.ajouter à implémenter");
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        exiger(donnees != null, "Module requis");
+        Formation formation = reference(formations.findForModification(idValide(formationId)));
+        String titre = texte(donnees.getTitre(), 150);
+        String description = texte(donnees.getDescription(), Integer.MAX_VALUE);
+        exiger(
+                donnees.getOrdre() > 0 && donnees.getDureeHeures() > 0,
+                "Ordre et durée positifs requis");
+        etat(
+                !modules.existsByFormationIdAndOrdre(formationId, donnees.getOrdre()),
+                "Ordre déjà utilisé");
+        Module module = new Module();
+        module.setFormation(formation);
+        module.setTitre(titre);
+        module.setDescription(description);
+        module.setOrdre(donnees.getOrdre());
+        module.setDureeHeures(donnees.getDureeHeures());
+        formation.getModules().add(module);
+        return modules.saveAndFlush(module);
     }
 }

@@ -1,17 +1,26 @@
 package be.profacile.formafacile.domain.service.impl;
 
-import be.profacile.formafacile.domain.model.StatutPublication;
+import static be.profacile.formafacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.formafacile.domain.exception.*;
+import be.profacile.formafacile.domain.model.*;
 import be.profacile.formafacile.domain.model.Formation;
-import java.util.List;
-import be.profacile.formafacile.domain.service.FormationService;
-import be.profacile.formafacile.domain.repository.FormationRepository;
+import be.profacile.formafacile.domain.model.Module;
+import be.profacile.formafacile.domain.model.StatutPublication;
+import be.profacile.formafacile.domain.repository.AdministrateurRepository;
 import be.profacile.formafacile.domain.repository.CategorieRepository;
 import be.profacile.formafacile.domain.repository.FormateurRepository;
+import be.profacile.formafacile.domain.repository.FormationRepository;
 import be.profacile.formafacile.domain.repository.ModuleRepository;
-import be.profacile.formafacile.domain.repository.AdministrateurRepository;
+import be.profacile.formafacile.domain.service.FormationService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+import java.util.List;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class FormationServiceImpl implements FormationService {
@@ -21,7 +30,12 @@ public class FormationServiceImpl implements FormationService {
     private final ModuleRepository modules;
     private final AdministrateurRepository administrateurs;
 
-    public FormationServiceImpl(FormationRepository formations, CategorieRepository categories, FormateurRepository formateurs, ModuleRepository modules, AdministrateurRepository administrateurs) {
+    public FormationServiceImpl(
+            FormationRepository formations,
+            CategorieRepository categories,
+            FormateurRepository formateurs,
+            ModuleRepository modules,
+            AdministrateurRepository administrateurs) {
         this.formations = formations;
         this.categories = categories;
         this.formateurs = formateurs;
@@ -29,78 +43,194 @@ public class FormationServiceImpl implements FormationService {
         this.administrateurs = administrateurs;
     }
 
-    // Contrat de référence : FormationServiceExerciceTest (-Pexercices-services).
     // UML : UC catalogue public / état PUBLIEE.
     @Override
     public List<Formation> rechercherPubliees() {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Appeler formations.findByStatut(StatutPublication.PUBLIEE).
-        // TODO 3. Ne jamais exposer BROUILLON ou DEPUBLIEE dans ce parcours ; liste vide si aucune publication.
-        throw new UnsupportedOperationException("FormationService.rechercherPubliees à implémenter");
+        return formations.findByStatut(StatutPublication.PUBLIEE);
     }
 
-    // Contrat de référence : FormationServiceExerciceTest (-Pexercices-services).
     // UML : UC détail formation / identifiant public slug.
     @Override
     public Formation consulterPubliee(String slug) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Valider slug puis ajouter au repository une recherche par slug ET statut PUBLIEE avec test.
-        // TODO 3. Retourner introuvable si absent ou non publié ; ne pas révéler un brouillon.
-        // TODO 4. Charger les modules ordonnés pour le mapper de détail ; ne pas exposer demandes ou notes internes.
-        throw new UnsupportedOperationException("FormationService.consulterPubliee à implémenter");
+        return reference(
+                formations.findBySlugAndStatut(texte(slug, 120), StatutPublication.PUBLIEE));
     }
 
-    // Contrat de référence : FormationServiceExerciceTest (-Pexercices-services).
     // UML : UC rédiger une formation / état initial BROUILLON.
     @Override
     @Transactional
-    public Formation creer(Formation donnees, Long categorieId, Long formateurId, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier le compte administrateur et donnees non nulle.
-        // TODO 3. Valider tous les champs requis, leurs longueurs JPA, durée positive et prix non négatif ; prerequis est facultatif.
-        // TODO 4. Charger catégorie et formateur ; vérifier slug unique, contrainte SQL conservée.
-        // TODO 5. Construire la formation BROUILLON côté serveur avec les relations chargées ; sauvegarder sans publier.
-        throw new UnsupportedOperationException("FormationService.creer à implémenter");
+    public Formation creer(
+            Formation donnees, Long categorieId, Long formateurId, String emailAuthentifie) {
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        exiger(donnees != null, "Formation requise");
+        Formation f = new Formation();
+        f.setTitre(texte(donnees.getTitre(), 150));
+        f.setSlug(texte(donnees.getSlug(), 120));
+        f.setDescriptionCourte(texte(donnees.getDescriptionCourte(), 300));
+        f.setDescriptionDetaillee(texte(donnees.getDescriptionDetaillee(), Integer.MAX_VALUE));
+        f.setNiveau(donnees.getNiveau());
+        f.setFormat(donnees.getFormat());
+        exiger(
+                f.getNiveau() != null && f.getFormat() != null && donnees.getDureeHeures() > 0,
+                "Niveau, format et durée requis");
+        f.setDureeHeures(donnees.getDureeHeures());
+        prix(donnees.getPrixIndicatif());
+        f.setPrixIndicatif(donnees.getPrixIndicatif());
+        f.setPrerequis(donnees.getPrerequis());
+        f.setObjectifs(texte(donnees.getObjectifs(), Integer.MAX_VALUE));
+        f.setPublicCible(texte(donnees.getPublicCible(), 255));
+        etat(!formations.existsBySlug(f.getSlug()), "Slug déjà utilisé");
+        f.setCategorie(reference(categories.findById(idValide(categorieId))));
+        f.setFormateur(reference(formateurs.findById(idValide(formateurId))));
+        f.setStatut(StatutPublication.BROUILLON);
+        return formations.saveAndFlush(f);
     }
 
-    // Contrat de référence : FormationServiceExerciceTest (-Pexercices-services).
     // UML : Activité modifier une formation / PATCH contrôlé.
     @Override
     @Transactional
     // PATCH : dureeHeures null reste inchangé ; les relations null restent inchangées.
-    public Formation modifier(Long id, Formation donnees, Integer dureeHeures, Long categorieId, Long formateurId, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier administrateur puis charger formation ou signaler introuvable.
-        // TODO 3. Traiter null comme champ inchangé ; valider chaque champ fourni et vérifier l’unicité du slug hors id courant.
-        // TODO 4. Charger les nouvelles références avant toute mutation ; ne pas accepter statut, id ou modules implicites dans cette donnees.
-        // TODO 5. Si la formation reste publiée, préserver les invariants de publication ; enregistrer sans dépublier silencieusement.
-        throw new UnsupportedOperationException("FormationService.modifier à implémenter");
+    public Formation modifier(
+            Long id,
+            Formation donnees,
+            Integer dureeHeures,
+            Long categorieId,
+            Long formateurId,
+            String emailAuthentifie) {
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        exiger(donnees != null, "Modifications requises");
+        Formation existante = reference(formations.findForModification(idValide(id)));
+        Formation fusion = new Formation();
+        fusion.setTitre(donnees.getTitre() == null ? existante.getTitre() : donnees.getTitre());
+        fusion.setSlug(donnees.getSlug() == null ? existante.getSlug() : donnees.getSlug());
+        fusion.setDescriptionCourte(
+                donnees.getDescriptionCourte() == null
+                        ? existante.getDescriptionCourte()
+                        : donnees.getDescriptionCourte());
+        fusion.setDescriptionDetaillee(
+                donnees.getDescriptionDetaillee() == null
+                        ? existante.getDescriptionDetaillee()
+                        : donnees.getDescriptionDetaillee());
+        fusion.setNiveau(donnees.getNiveau() == null ? existante.getNiveau() : donnees.getNiveau());
+        fusion.setFormat(donnees.getFormat() == null ? existante.getFormat() : donnees.getFormat());
+        fusion.setDureeHeures(dureeHeures == null ? existante.getDureeHeures() : dureeHeures);
+        fusion.setPrixIndicatif(
+                donnees.getPrixIndicatif() == null
+                        ? existante.getPrixIndicatif()
+                        : donnees.getPrixIndicatif());
+        fusion.setPrerequis(
+                donnees.getPrerequis() == null ? existante.getPrerequis() : donnees.getPrerequis());
+        fusion.setObjectifs(
+                donnees.getObjectifs() == null ? existante.getObjectifs() : donnees.getObjectifs());
+        fusion.setPublicCible(
+                donnees.getPublicCible() == null
+                        ? existante.getPublicCible()
+                        : donnees.getPublicCible());
+        donnees = fusion;
+        Formation f = new Formation();
+        f.setTitre(texte(donnees.getTitre(), 150));
+        f.setSlug(texte(donnees.getSlug(), 120));
+        f.setDescriptionCourte(texte(donnees.getDescriptionCourte(), 300));
+        f.setDescriptionDetaillee(texte(donnees.getDescriptionDetaillee(), Integer.MAX_VALUE));
+        f.setNiveau(donnees.getNiveau());
+        f.setFormat(donnees.getFormat());
+        exiger(
+                f.getNiveau() != null && f.getFormat() != null && donnees.getDureeHeures() > 0,
+                "Niveau, format et durée requis");
+        f.setDureeHeures(donnees.getDureeHeures());
+        prix(donnees.getPrixIndicatif());
+        f.setPrixIndicatif(donnees.getPrixIndicatif());
+        f.setPrerequis(donnees.getPrerequis());
+        f.setObjectifs(texte(donnees.getObjectifs(), Integer.MAX_VALUE));
+        f.setPublicCible(texte(donnees.getPublicCible(), 255));
+        etat(!formations.existsBySlugAndIdNot(f.getSlug(), id), "Slug déjà utilisé");
+        Categorie categorie =
+                categorieId == null
+                        ? existante.getCategorie()
+                        : reference(categories.findById(idValide(categorieId)));
+        Formateur formateur =
+                formateurId == null
+                        ? existante.getFormateur()
+                        : reference(formateurs.findById(idValide(formateurId)));
+        if (existante.getStatut() == StatutPublication.PUBLIEE) verifierProgramme(existante);
+        existante.setTitre(f.getTitre());
+        existante.setSlug(f.getSlug());
+        existante.setDescriptionCourte(f.getDescriptionCourte());
+        existante.setDescriptionDetaillee(f.getDescriptionDetaillee());
+        existante.setNiveau(f.getNiveau());
+        existante.setFormat(f.getFormat());
+        existante.setDureeHeures(f.getDureeHeures());
+        existante.setPrixIndicatif(f.getPrixIndicatif());
+        existante.setPrerequis(f.getPrerequis());
+        existante.setObjectifs(f.getObjectifs());
+        existante.setPublicCible(f.getPublicCible());
+        existante.setCategorie(categorie);
+        existante.setFormateur(formateur);
+        return formations.saveAndFlush(existante);
     }
 
-    // Contrat de référence : FormationServiceExerciceTest (-Pexercices-services).
     // UML : Diagramme d’états BROUILLON/DEPUBLIEE → PUBLIEE.
     @Override
     @Transactional
     public Formation publier(Long id, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier administrateur et charger formation avec ses modules.
-        // TODO 3. Exiger BROUILLON ou DEPUBLIEE ; refuser une publication répétée comme conflit selon ce contrat.
-        // TODO 4. Exiger au moins un module, ordre cohérent et durée de chaque module strictement positive ; vérifier contenu complet et relations.
-        // TODO 5. Passer à PUBLIEE puis sauvegarder ; tester le refus sans module.
-        throw new UnsupportedOperationException("FormationService.publier à implémenter");
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        Formation f = reference(formations.findForModification(idValide(id)));
+        etat(
+                f.getStatut() == StatutPublication.BROUILLON
+                        || f.getStatut() == StatutPublication.DEPUBLIEE,
+                "État non publiable");
+        verifierProgramme(f);
+        texte(f.getTitre(), 150);
+        texte(f.getSlug(), 120);
+        texte(f.getDescriptionCourte(), 300);
+        texte(f.getDescriptionDetaillee(), Integer.MAX_VALUE);
+        texte(f.getObjectifs(), Integer.MAX_VALUE);
+        texte(f.getPublicCible(), 255);
+        prix(f.getPrixIndicatif());
+        exiger(
+                f.getCategorie() != null
+                        && f.getFormateur() != null
+                        && f.getNiveau() != null
+                        && f.getFormat() != null
+                        && f.getDureeHeures() > 0,
+                "Formation incomplète");
+        f.setStatut(StatutPublication.PUBLIEE);
+        return formations.saveAndFlush(f);
     }
 
-    // Contrat de référence : FormationServiceExerciceTest (-Pexercices-services).
     // UML : Diagramme d’états PUBLIEE → DEPUBLIEE.
     @Override
     @Transactional
     public Formation depublier(Long id, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier administrateur ; charger la formation et exiger PUBLIEE.
-        // TODO 3. Passer à DEPUBLIEE ; conserver modules, demandes et leur historique.
-        // TODO 4. Sauvegarder ; aucune suppression ni annulation automatique de demande.
-        throw new UnsupportedOperationException("FormationService.depublier à implémenter");
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        Formation f = reference(formations.findForModification(idValide(id)));
+        etat(f.getStatut() == StatutPublication.PUBLIEE, "Formation non publiée");
+        f.setStatut(StatutPublication.DEPUBLIEE);
+        return formations.saveAndFlush(f);
+    }
+
+    private void verifierProgramme(Formation formation) {
+        var programme = modules.findByFormationIdOrderByOrdreAsc(formation.getId());
+        etat(!programme.isEmpty(), "Un programme est requis avant publication");
+        int ordre = 1;
+        for (Module module : programme) {
+            exiger(
+                    module.getOrdre() == ordre++ && module.getDureeHeures() > 0,
+                    "Ordre ou durée de module invalide");
+            texte(module.getTitre(), 150);
+            texte(module.getDescription(), Integer.MAX_VALUE);
+        }
     }
 }
