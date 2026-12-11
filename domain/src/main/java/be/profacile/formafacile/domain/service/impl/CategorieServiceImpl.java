@@ -9,6 +9,7 @@ import be.profacile.formafacile.domain.repository.AdministrateurRepository;
 import be.profacile.formafacile.domain.repository.CategorieRepository;
 import be.profacile.formafacile.domain.service.CategorieService;
 
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
@@ -16,7 +17,7 @@ import java.util.*;
 import java.util.List;
 
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class CategorieServiceImpl implements CategorieService {
     private final CategorieRepository categories;

@@ -10,6 +10,7 @@ import be.profacile.formafacile.domain.repository.DemandeInscriptionRepository;
 import be.profacile.formafacile.domain.repository.NoteInterneRepository;
 import be.profacile.formafacile.domain.service.NoteInterneService;
 
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
@@ -17,7 +18,7 @@ import java.util.*;
 import java.util.List;
 
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class NoteInterneServiceImpl implements NoteInterneService {
     private final NoteInterneRepository notes;
