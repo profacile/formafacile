@@ -1,14 +1,28 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.rest.dto.request.*;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-class CreationDemandeMapperContratTest {
+
+import be.profacile.formafacile.rest.dto.request.*;
+
+import org.junit.jupiter.api.Test;
+
+class DemandeInscriptionMapperContratTest {
 
     @Test
     void leMappingConserveLaSaisieSansCreerIdentiteNiDroits() {
-        var request = new CreationDemandeRequest("Exemple", "Exemple", "visiteur@example.invalid", "Exemple", "Exemple", 2, be.profacile.formafacile.domain.model.Format.values()[0], "Exemple", "Exemple", true);
-        var entity = new CreationDemandeMapper().toEntity(request);
+        var request =
+                new CreationDemandeRequest(
+                        "Exemple",
+                        "Exemple",
+                        "visiteur@example.invalid",
+                        "Exemple",
+                        "Exemple",
+                        2,
+                        be.profacile.formafacile.domain.model.Format.values()[0],
+                        "Exemple",
+                        "Exemple",
+                        true);
+        var entity = new DemandeInscriptionMapper().toEntity(request);
         assertEquals(request.prenom(), entity.getPrenom());
         assertEquals(request.email(), entity.getEmail());
         assertEquals(request.telephone(), entity.getTelephone());

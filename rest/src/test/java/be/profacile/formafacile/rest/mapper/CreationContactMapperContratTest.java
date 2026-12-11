@@ -1,14 +1,19 @@
 package be.profacile.formafacile.rest.mapper;
 
-import be.profacile.formafacile.rest.dto.request.*;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-class CreationContactMapperContratTest {
+
+import be.profacile.formafacile.rest.dto.request.*;
+
+import org.junit.jupiter.api.Test;
+
+class MessageContactMapperContratTest {
 
     @Test
     void leMappingConserveLaSaisieSansCreerIdentiteNiDroits() {
-        var request = new CreationContactRequest("Exemple", "visiteur@example.invalid", "Exemple", "Exemple");
-        var entity = new CreationContactMapper().toEntity(request);
+        var request =
+                new CreationContactRequest(
+                        "Exemple", "visiteur@example.invalid", "Exemple", "Exemple");
+        var entity = new MessageContactMapper().toEntity(request);
         assertEquals(request.email(), entity.getEmail());
         assertEquals(request.sujet(), entity.getSujet());
         assertEquals(request.message(), entity.getMessage());

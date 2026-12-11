@@ -1,19 +1,22 @@
 package be.profacile.formafacile.domain.service;
 
-import be.profacile.formafacile.domain.model.*;
-import java.time.*;
-import java.math.BigDecimal;
-import java.util.*;
+import static be.profacile.formafacile.domain.support.ExerciceFixtures.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import be.profacile.formafacile.domain.repository.*;
-import be.profacile.formafacile.domain.exception.*;
-import be.profacile.formafacile.domain.service.impl.*;
-import static be.profacile.formafacile.domain.support.ExerciceFixtures.*;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Tag;
 
-/** Contrat exécutable : lancer avec -Pexercices-services. Rouge tant que les TODO manquent. */
+import be.profacile.formafacile.domain.exception.*;
+import be.profacile.formafacile.domain.model.*;
+import be.profacile.formafacile.domain.repository.*;
+import be.profacile.formafacile.domain.service.impl.*;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.time.*;
+import java.util.*;
+
+/** Contrat de régression métier, exécuté dans le build standard. */
 @Tag("exercice-services")
 class CategorieServiceExerciceTest {
     private final CategorieRepository categories = mock(CategorieRepository.class);
@@ -22,15 +25,15 @@ class CategorieServiceExerciceTest {
 
     @Test
     void visiteurLitLeReferentiel() {
-        var c=new Categorie();
+        var c = new Categorie();
         c.setLibelle("Java");
         when(categories.findAll()).thenReturn(List.of(c));
-        assertEquals(List.of(c),service.rechercher());
+        assertEquals(List.of(c), service.rechercher());
     }
 
     @Test
     void ecritureReserveeAdmin() {
-        assertThrows(AccesInterditException.class,()->service.creer("Java",EMAIL));
+        assertThrows(AccesInterditException.class, () -> service.creer("Java", EMAIL));
         sansEcriture(categories);
     }
 
@@ -38,7 +41,7 @@ class CategorieServiceExerciceTest {
     void doublonInsensibleALaCasseRefuse() {
         when(administrateurs.findByEmail(EMAIL)).thenReturn(Optional.of(admin()));
         when(categories.findByLibelleIgnoreCase("Java")).thenReturn(Optional.of(new Categorie()));
-        assertThrows(ConflitMetierException.class,()->service.creer("Java",EMAIL));
+        assertThrows(ConflitMetierException.class, () -> service.creer("Java", EMAIL));
         sansEcriture(categories);
     }
 }

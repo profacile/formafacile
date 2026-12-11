@@ -1,6 +1,10 @@
 package be.profacile.formafacile.rest.dto.request;
 
+import jakarta.validation.constraints.*;
 
 /** DTO HTTP d’entrée ; le mapper REST ne copie que les champs autorisés. */
-public record CreationFormateurRequest(String nom, String prenom, String email, String bio) {
-}
+public record CreationFormateurRequest(
+        @NotBlank @Size(max = 80) String nom,
+        @NotBlank @Size(max = 80) String prenom,
+        @NotBlank @Email @Size(max = 150) String email,
+        String bio) {}
