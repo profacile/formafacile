@@ -4,3 +4,8 @@
 .vscode/
 .env
 *.log
+
+# Environnements HTTP prives (mots de passe et jetons locaux)
+http-client.private.env.json
+http-client.cookies
+.http-client/
