@@ -12,7 +12,7 @@ domain/service/impl      services transactionnels complets
 rest/dto/request         entrées HTTP validées
 rest/dto/response        sorties explicites sans entités JPA
 rest/mapper              conversions DTO / entité
-rest/controller          contrôleurs métier à compléter
+rest/controller          contrôleurs métier raccordés aux services
 bootstrap                démarrage HTTP, JWT et adaptateurs techniques
 ```
 
@@ -26,10 +26,14 @@ Installer JDK 25 et définir `JAVA_HOME`, puis :
 
 Tous les tests du socle et des services sont exécutés par défaut. Les anciens `*ExerciceTest` restent des contrats de régression actifs. Sous Linux/macOS : `sh mvnw clean install`.
 
+## API et login local
+
+Les contrôleurs sont raccordés aux services. Voir [le guide API et login local](docs/api-rest-local.md) pour démarrer, se connecter, tester et parcourir les routes. Les [requêtes HTTP](docs/api-rest-local.http) fournissent une recette complète sans jeton ni mot de passe committé.
+
 ## Continuer le sprint
 
-Brancher les contrôleurs restants sur les interfaces de services et les mappers, puis ajouter leur recette HTTP. Ne pas injecter les repositories dans un contrôleur ou un mapper. Les règles et transitions sont déjà vérifiées dans les services. Le [guide](docs/services-sprint-3.md) donne les signatures et routes attendues.
+Les contrôleurs et leur recette HTTP sont livrés. Compléter les parcours futurs en passant par les interfaces de services et les mappers. Ne pas injecter les repositories dans un contrôleur ou un mapper. Les règles et transitions sont déjà vérifiées dans les services. Le [guide](docs/services-sprint-3.md) donne les signatures et routes attendues.
 
-Pour lancer le serveur hors des tests, configurer un émetteur JWT réel (`JWT_ISSUER_URI`) et la base selon le guide. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. La recette de déploiement et les intégrations externes restent distinctes des tests H2.
+Pour tester sur cet ordinateur, utiliser le profil `local` selon le guide. Hors de ce profil, configurer un émetteur JWT réel (`JWT_ISSUER_URI`) et la base. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. La recette de déploiement et les intégrations externes restent distinctes des tests H2.
 
-Branche de correction : `profacile-correction`, PR vers `develop` à relire avant fusion.
+Branche de correction : `feature-profacile-PFD-82-api`, PR vers `develop` à relire avant fusion.

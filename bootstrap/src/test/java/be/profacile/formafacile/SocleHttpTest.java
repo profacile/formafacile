@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Le futur contrôleur ne doit pas rendre les routes privées anonymes. */
+/** Les contrôleurs ne doivent pas rendre les routes privées anonymes. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SocleHttpTest {
@@ -17,12 +17,12 @@ class SocleHttpTest {
 
     @Test
     void routePriveeExigeUneAuthentification() throws Exception {
-        mvc.perform(get("/api/mon-profil")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/mon-compte")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void fauxJetonRefuse() throws Exception {
-        mvc.perform(get("/api/mon-profil").header("Authorization", "Bearer invalide"))
+        mvc.perform(get("/api/mon-compte").header("Authorization", "Bearer invalide"))
                 .andExpect(status().isUnauthorized());
     }
 }

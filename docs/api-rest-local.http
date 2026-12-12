@@ -1,0 +1,91 @@
+# Définir motDePasseLocal dans un environnement HTTP privé, non committé.
+@baseUrl = http://localhost:8080
+
+### Login local (profil local requis)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"admin@example.invalid","motDePasse":"{{motDePasseLocal}}"}
+
+> {% client.global.set("jetonAdmin", response.body.accessToken); %}
+
+### Catégorie
+POST {{baseUrl}}/api/categories
+Authorization: Bearer {{jetonAdmin}}
+Content-Type: application/json
+
+{"libelle":"Informatique"}
+
+> {% client.global.set("categorieId", response.body.id); %}
+
+### Formateur
+POST {{baseUrl}}/api/formateurs
+Authorization: Bearer {{jetonAdmin}}
+Content-Type: application/json
+
+{"nom":"Exemple","prenom":"Fictif","email":"formateur@example.invalid","bio":"Bio fictive"}
+
+> {% client.global.set("formateurId", response.body.id); %}
+
+### Formation (utiliser un slug unique pour chaque exécution)
+POST {{baseUrl}}/api/formations
+Authorization: Bearer {{jetonAdmin}}
+Content-Type: application/json
+
+{
+  "titre":"Initiation Java","slug":"initiation-java-demo","descriptionCourte":"Initiation",
+  "descriptionDetaillee":"Programme fictif","niveau":"DEBUTANT","dureeHeures":4,
+  "format":"PRESENTIEL","prixIndicatif":100,"objectifs":"Apprendre Java","publicCible":"Etudiants",
+  "categorieId":{{categorieId}},"formateurId":{{formateurId}}
+}
+
+> {% client.global.set("formationId", response.body.id); client.global.set("slugFormation", response.body.slug); %}
+
+### Programme
+POST {{baseUrl}}/api/formations/{{formationId}}/modules
+Authorization: Bearer {{jetonAdmin}}
+Content-Type: application/json
+
+{"ordre":1,"titre":"Premiers pas","description":"Pratique","dureeHeures":4}
+
+### Publication
+POST {{baseUrl}}/api/formations/{{formationId}}/publication
+Authorization: Bearer {{jetonAdmin}}
+
+### Catalogue public
+GET {{baseUrl}}/api/formations/{{slugFormation}}
+
+### Demande publique
+POST {{baseUrl}}/api/formations/{{formationId}}/demandes
+Content-Type: application/json
+
+{"nom":"Visiteur","prenom":"Fictif","email":"visiteur@example.invalid","nbParticipants":1,"formatSouhaite":"PRESENTIEL","consentementRgpd":true}
+
+> {% client.global.set("demandeId", response.body.id); %}
+
+### Suivi administratif
+GET {{baseUrl}}/api/demandes?statut=NOUVELLE
+Authorization: Bearer {{jetonAdmin}}
+
+### Annulation avec note automatique
+PATCH {{baseUrl}}/api/demandes/{{demandeId}}/statut
+Authorization: Bearer {{jetonAdmin}}
+Content-Type: application/json
+
+{"statut":"ANNULEE","motif":"Annulation fictive de demonstration"}
+
+### Notes privées
+GET {{baseUrl}}/api/demandes/{{demandeId}}/notes
+Authorization: Bearer {{jetonAdmin}}
+
+### Contact public
+POST {{baseUrl}}/api/contacts
+Content-Type: application/json
+
+{"nom":"Visiteur","email":"visiteur@example.invalid","sujet":"Information","message":"Message fictif"}
+
+> {% client.global.set("contactId", response.body.id); %}
+
+### Traiter le contact
+POST {{baseUrl}}/api/contacts/{{contactId}}/traitement
+Authorization: Bearer {{jetonAdmin}}

@@ -1,7 +1,11 @@
 package be.profacile.formafacile.config;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -13,29 +17,34 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class ApiSecurityConfiguration {
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, Environment environment) throws Exception {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
-                        auth ->
-                                auth.requestMatchers(
-                                                HttpMethod.GET,
-                                                "/api/formations",
-                                                "/api/formations/*",
-                                                "/api/formations/*/modules",
-                                                "/api/categories",
-                                                "/api/formateurs")
-                                        .permitAll()
-                                        .requestMatchers(
-                                                HttpMethod.POST,
-                                                "/api/formations/*/demandes",
-                                                "/api/contacts")
-                                        .permitAll()
-                                        .requestMatchers("/api/**")
-                                        .authenticated()
-                                        .anyRequest()
-                                        .denyAll())
+                        auth -> {
+                            auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                            if (environment.acceptsProfiles(Profiles.of("local")))
+                                auth.requestMatchers(HttpMethod.POST, "/api/auth/login")
+                                        .permitAll();
+                            auth.requestMatchers(
+                                            HttpMethod.GET,
+                                            "/api/formations",
+                                            "/api/formations/*",
+                                            "/api/formations/*/modules",
+                                            "/api/categories",
+                                            "/api/formateurs")
+                                    .permitAll()
+                                    .requestMatchers(
+                                            HttpMethod.POST,
+                                            "/api/formations/*/demandes",
+                                            "/api/contacts")
+                                    .permitAll()
+                                    .requestMatchers("/api/**")
+                                    .authenticated()
+                                    .anyRequest()
+                                    .authenticated();
+                        })
                 .oauth2ResourceServer(resource -> resource.jwt(jwt -> {}))
                 .build();
     }

@@ -10,11 +10,9 @@ Les entités, repositories et services appartiennent à **domain**. Les DTO, map
 
 Le mapper copie uniquement les champs de saisie autorisés. Les identifiants de relations sont passés séparément au service, qui charge les vraies références, contrôle l’acteur et fixe états/dates serveur. Il ne fait jamais un `save` aveugle de l’objet du JSON. Le contrôleur injecte une **interface** de service et le mapper, jamais un repository. Pour les actions simples (statut, note, code postal), il transmet des scalaires validés au service.
 
-## Travail livré et travail à faire
+## API livrée
 
-Tous les contrats actuels de services sont implémentés. Les contrôleurs déjà présents sont conservés. Les dépendances HTTP/validation, la traduction des exceptions en 400/403/404/409 et le resource server JWT sont câblés. Le travail de développement restant du sprint consiste à brancher les **contrôleurs métier manquants**, puis écrire leurs tests HTTP avec succès, validation, absence de jeton, mauvais acteur et transitions interdites. Aucun contrôleur factice ne renvoie un succès artificiel.
-
-Les routes ci-dessous sont le contrat proposé pour les contrôleurs **à écrire** ; elles ne sont pas toutes disponibles dès maintenant.
+Les contrôleurs ci-dessous sont maintenant raccordés. Voir [le guide API/login local](api-rest-local.md) et [la recette HTTP](api-rest-local.http) pour démarrer et tester. Les interfaces de services, DTO et mappers restent séparés selon le parcours ci-dessus.
 
 | Route | Service appelé | Acteur / réponse |
 |---|---|---|
@@ -76,9 +74,7 @@ Les tests utilisent H2 et des données fictives ; cela ne remplace pas une recet
 
 ## Lancer l’application hors des tests
 
-Configurer `JWT_ISSUER_URI` vers un émetteur JWT réel accessible (signature, issuer et expiration vérifiés). Le subject du jeton correspond à l’email du compte existant en base. Aucun endpoint de login ni fausse clé de production n’est inventé ici. Les tests ont leur propre configuration, sans connexion à un émetteur réel.
-
-La base H2 par défaut est une démonstration **éphémère** (`create-drop`). Aucun compte de production ou médical réel ne doit y être saisi. Pour une utilisation durable, configurer la base et des migrations avant le déploiement. Le serveur HTTP démarre ; les routes métier ne seront disponibles qu’après ajout de leurs contrôleurs.
+Le profil `local` fournit un login et un administrateur fictif, avec mot de passe choisi via `FORMAFACILE_DEMO_PASSWORD`, BCrypt, JWT éphémère et H2. Voir [les commandes de lancement](api-rest-local.md). Sans ce profil, l'émetteur externe `JWT_ISSUER_URI` reste requis et le login local est absent.
 
 ## Signatures métier à appeler
 
