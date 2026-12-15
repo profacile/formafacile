@@ -37,3 +37,7 @@ Les contrôleurs et leur recette HTTP sont livrés. Compléter les parcours futu
 Pour tester sur cet ordinateur, utiliser le profil `local` selon le guide. Hors de ce profil, configurer un émetteur JWT réel (`JWT_ISSUER_URI`) et la base. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. La recette de déploiement et les intégrations externes restent distinctes des tests H2.
 
 Branche de correction : `feature-profacile-PFD-82-api`, PR vers `develop` à relire avant fusion.
+
+## Préproduction et exploitation
+
+Voir [la configuration de production](docs/production.md) : PostgreSQL/Flyway, identité, secrets, santé, CORS, image et recette. Le mode local reste réservé aux données fictives.
